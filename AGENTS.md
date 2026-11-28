@@ -279,8 +279,15 @@ with the reason recorded — it is not the default.
 - Anything hardware-configurable (e.g. MIDI channel set) or a user preference  
 (deck assignment) becomes an XML `<option>` — no hardcoding what a user can  
 set on the unit.
-- Stored values are decoupled from GUI labels (zero-based storage behind  
-human-counted labels); the script reads them via `engine.getSetting()`.
+- Setting values express the human numbering of the thing they select,  
+matching the option labels (DN `midiChannel`: the 1-based MIDI channel)  
+while labels may describe more ("1 and 2" names the pair the value  
+selects); conversion to wire/API increments happens at the layout  
+boundary, never in the stored value. The script reads values via  
+`engine.getSetting()`. Changing a setting's value semantics is a  
+deliberate behavior change: its own commit, a migration note for  
+stored values, and a regenerated baseline where the gate ships  
+(§11 step 6).
 - Settings are per-controller-entry in the GUI, so multiple units of the same  
 controller stay independent.
 
@@ -327,6 +334,14 @@ Before writing or porting a mapping:
  attribute of the `<MixxxControllerPreset …>` element in the mapping XML  
  (e.g. `2.6+` → the 2.6 manual). Point to the manual instead of restating  
  its CO semantics.
+  A reference mapping is a lead, not gospel: the reference script shows  
+  where the architecture converges, not the answer to every convention  
+  question. Read the whole target repository (mapping XML, README,  
+  tools), the sibling mappings, and the relevant external references  
+  (the MIDI specification, general coding practice) before adopting a  
+  convention (worked example: §9's 1-based setting values came from  
+  the XML option mechanism plus the MIDI channel numbering, not from  
+  copying the reference script).  
 3. Never trust code comments or comment blocks as wire facts (example: VCI-400  
  channel-comment block contradicts the Element definitions in several  
  places). The wire decides; comment claims are hypotheses.
@@ -375,14 +390,14 @@ a mature ecosystem's own standards are evidence too.
 
 ## 13. Current state per mapping (evidence base)
 
-| Axis         | AMX                     | DN-SC-2000                    | VCI-400                        |
-| ------------ | ----------------------- | ----------------------------- | ------------------------------ |
-| Layout style | arrays + `getControl`   | arrays + `getControl`         | **Element objects** standard   |
-| Shift        | observer module         | shared closure, asymmetric    | shared closure, 4x duplication |
-| Settings     | none                    | 7 options standard            | 6 options                      |
-| LED outKeys  | 0                       | 7                             | 11                             |
-| FX           | —                       | custom `EffectUnit` container | custom `FX` container          |
-| Decks/layers | layered deckMappingList | 2 layers, bind-all            | 4 decks, bind-all              |
+| Axis         | AMX                     | DN-SC-2000                                 | VCI-400                        |
+| ------------ | ----------------------- | ------------------------------------------ | ------------------------------ |
+| Layout style | arrays + `getControl`   | **Global** migrated (stage 1); rest arrays | **Element objects** standard   |
+| Shift        | observer module         | shared closure, asymmetric                 | shared closure, 4x duplication |
+| Settings     | none                    | 7 options standard                         | 6 options                      |
+| LED outKeys  | 0                       | 7                                          | 11                             |
+| FX           | —                       | custom `EffectUnit` container              | custom `FX` container          |
+| Decks/layers | layered deckMappingList | 2 layers, bind-all                         | 4 decks, bind-all              |
 
 Reference code (public repositories — agents can read the other mappings  
 online): [Akai AMX](https://github.com/FlorisVedder/Mixxx-Controller-Mapping-Akai-AMX)  
