@@ -181,12 +181,9 @@ DnSc2000.midiMapBase = function () {
 };
 
 /**
- * Controller base of the DN-SC2000 maps (standard section 3): the
- * per-side plan, held exactly once for every map type of this
- * controller. The side channel follows the midiChannel setting (blue
- * on it, red one channel up); the deck group follows the blueDeck/
- * redDeck settings. Plan only, no Element tables: the concrete maps
- * below own those.
+ * Controller base of the DN-SC2000 maps: the per-side plan, held
+ * exactly once; plan only, the concrete maps below own the Element
+ * tables.
  *
  * Channel conventions all agree on the human 1-based numbers: the
  * midiChannel setting stores the human channel number (like its option
@@ -216,11 +213,8 @@ DnSc2000.midiMapBaseDN = function (instance) {
 };
 
 /**
- * The per-side deck map (standard section 3): the deck section of one
- * control side, the shift entry included, same name and same meaning
- * as the VCI's midiMapDecks (the map a deck-side container consumes);
- * the deck entries themselves migrate here with their container
- * stage.
+ * The per-side deck map: the deck section of one control side, the
+ * shift entry included like the VCI's midiMapDecks.
  */
 DnSc2000.midiMapDecks = function (instance) {
     this.prototype = DnSc2000.midiMapBaseDN;
@@ -232,10 +226,7 @@ DnSc2000.midiMapDecks = function (instance) {
 };
 
 /**
- * The per-side library map (standard section 3): the library section
- * of one control side (the dedicated browse and track-focus buttons,
- * plus duplicate); the deck group for load-to-deck and duplicate
- * rides on the plan (getGroupNumber, standard section 9 semantics).
+ * The per-side library map: the library section of one control side.
  */
 DnSc2000.midiMapLibrary = function (instance) {
     this.prototype = DnSc2000.midiMapBaseDN;
