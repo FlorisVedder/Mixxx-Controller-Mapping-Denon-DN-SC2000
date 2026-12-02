@@ -98,13 +98,6 @@ DnSc2000.DeckHardware = function (midiChannel, groupNumber, fxMapping) {
         // selectors
         'fxUnitSelector': 0x58,
         'deckChg': 0x03,
-        // library
-        'browse': 0x64,
-        'previous': 0x30,
-        'browseTurn': 0x54,
-        'browseClick': 0x28,
-        'next': 0x29,
-        'duplicate': 0x65,
         // loop
         'loopIn': 0x37,
         'loopOut': 0x39,
@@ -239,6 +232,26 @@ DnSc2000.midiMapDecks = function (instance) {
 };
 
 /**
+ * The per-side library map (standard section 3): the library section
+ * of one control side (the dedicated browse and track-focus buttons,
+ * plus duplicate); the deck group for load-to-deck and duplicate
+ * rides on the plan (getGroupNumber, standard section 9 semantics).
+ */
+DnSc2000.midiMapLibrary = function (instance) {
+    this.prototype = DnSc2000.midiMapBaseDN;
+    this.prototype.call(this, instance);
+
+    this.input = {
+        'browse': new this.Element(this.channel, 0x64),
+        'previous': new this.Element(this.channel, 0x30),
+        'browseTurn': new this.Element(this.channel, 0x54),
+        'browseClick': new this.Element(this.channel, 0x28),
+        'next': new this.Element(this.channel, 0x29),
+        'duplicate': new this.Element(this.channel, 0x65),
+    };
+};
+
+/**
  * The only place map instances are built (standard section 3):
  * constructs each instance on first request and caches it, so every
  * consumer of a channel plan receives the same instance. A MIDI map
@@ -295,8 +308,8 @@ DnSc2000.init = function () {
     this.globalA = new DnSc2000.Global(this.factory.getMidiMap('midiMapDecks', 'A'));
     this.globalB = new DnSc2000.Global(this.factory.getMidiMap('midiMapDecks', 'B'));
 
-    this.libraryA = new DnSc2000.Library(hardwareDeckA);
-    this.libraryB = new DnSc2000.Library(hardwareDeckB);
+    this.libraryA = new DnSc2000.Library(this.factory.getMidiMap('midiMapLibrary', 'A'));
+    this.libraryB = new DnSc2000.Library(this.factory.getMidiMap('midiMapLibrary', 'B'));
 
     this.deckA = new DnSc2000.Deck(hardwareDeckA);
     this.deckB = new DnSc2000.Deck(hardwareDeckB);
@@ -446,22 +459,21 @@ DnSc2000.Global.prototype = new components.ComponentContainer();
 /**
  * Constructor for the library group controls in mixxx.
  */
-DnSc2000.Library = function(hardware) {
-    const NOTE_ON = hardware.getNoteOn();
-    const NOTE_OFF = hardware.getNoteOff();
+DnSc2000.Library = function(midiMap) {
+    const INPUT = midiMap.input;
 
     this.browseButton = new components.Button({
-        midiIn: [NOTE_ON, hardware.getControl('browse')],
+        midiIn: [INPUT.browse.noteOn, INPUT.browse.controlNumber],
         inKey: 'clear_search',
     });
 
     this.focusBackward = new components.Button({
-        midiIn: [NOTE_ON, hardware.getControl('previous')],
+        midiIn: [INPUT.previous.noteOn, INPUT.previous.controlNumber],
         inKey: 'MoveFocusBackward',
     });
 
     this.browseTurn = new components.Encoder({
-        midiIn: [hardware.getControlChange(), hardware.getControl('browseTurn')],
+        midiIn: [INPUT.browseTurn.continuesControl, INPUT.browseTurn.controlNumber],
         input: function (channel, control, value) {
             if (value === ENCODER_RIGHT) {
                 this.inSetParameter(1);
@@ -478,7 +490,7 @@ DnSc2000.Library = function(hardware) {
     });
 
     this.browseClick = new components.Button({
-        midiIn: [NOTE_ON, hardware.getControl('browseClick')],
+        midiIn: [INPUT.browseClick.noteOn, INPUT.browseClick.controlNumber],
         unshift: function() {
             this.inKey = "GoToItem";
         },
@@ -496,7 +508,7 @@ DnSc2000.Library = function(hardware) {
             if (focus === 3) {
                 // Make sure the track is loaded in the matching deck and not on the other deck.
                 this.inKey = "LoadSelectedTrack";
-                this.group = `[Channel${hardware.getGroupNumber()}]`
+                this.group = `[Channel${midiMap.getGroupNumber()}]`
             } else {
                 this.inKey = originalInKey;
                 this.group = "[Library]";
@@ -506,14 +518,14 @@ DnSc2000.Library = function(hardware) {
     });
 
     this.focusForward = new components.Button({
-        midiIn: [NOTE_ON, hardware.getControl('next')],
+        midiIn: [INPUT.next.noteOn, INPUT.next.controlNumber],
         inKey: 'MoveFocusForward',
     });
 
     this.duplicate = new components.Button({
-        midiIn: [[NOTE_ON, hardware.getControl('duplicate')], [NOTE_OFF, hardware.getControl('duplicate')]],
+        midiIn: [[INPUT.duplicate.noteOn, INPUT.duplicate.controlNumber], [INPUT.duplicate.noteOff, INPUT.duplicate.controlNumber]],
         inKey: 'CloneFromDeck',
-        group: `[Channel${hardware.getGroupNumber()}]`,
+        group: `[Channel${midiMap.getGroupNumber()}]`,
         inValueScale: function (value) {
             if (value === 1) {
                 return 2;
