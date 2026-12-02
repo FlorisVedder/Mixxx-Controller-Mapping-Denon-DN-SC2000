@@ -391,6 +391,9 @@ human readability first; the condition gets its own indented lines.
 - **Meaningful names**: a name states the job (`this.playButton`,  
 `this.beatJumpForward`); naming is design work, not labeling.
 - **Small functions, single responsibility**; low duplication, low coupling.
+- **Comments explain why, not what**: small and scarce (Clean Code ch. 4);  
+  intent lines and convention facts that earn their place; no journal or  
+  roadmap comments, no restating the code or this standard.
 - **Quality tooling from the start** — linter/static analysis wired into the  
 project (devDependencies, config files), not bolted on afterwards.
 - **Consistent project structure** — same layout and tooling pattern across  
