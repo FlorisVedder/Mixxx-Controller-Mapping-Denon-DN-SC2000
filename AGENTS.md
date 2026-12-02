@@ -68,15 +68,25 @@ masters and regenerated on demand, like this file.
 getters — `noteOn`, `noteOff`, `continuesControl` — so status bytes are  
 computed once at the layout level and components never assemble them.
 - Structure: a `midiMapBase` defining the shared `Element` class and helpers,  
-specialized by factory functions (`midiMapDecks(deck)` per deck channel  
-plan, `midiMapGlobal()`), so one channel plan lives in exactly one place.  
-A factory (`factory.getMidiMap(type, instance)`, VCI-proven) is the only  
-place map instances are built: it constructs each instance on first  
-request, caches it, and every consumer of that channel plan receives the  
-same instance (VCI: Shift, Channel and Deck share the one  
-`midiMapDecks('A')`; Master and Library share `midiMapGlobal`). Map  
-instances carry their settings-derived context (group numbers, fx unit  
-numbers). Selectors die at the construction boundary, in the factory  
+then a controller base tier holding that controller's settings-derived  
+plan exactly once, plan only (DN-SC-2000: `midiMapBaseDN(instance)`:  
+side channel from the `midiChannel` setting, deck group from the  
+`blueDeck`/`redDeck` settings), specialized by concrete map types named  
+for the container family that consumes them (VCI: `midiMapDecks(deck)`  
+per deck channel plan, `midiMapGlobal()`; DN-SC-2000: `midiMapDecks`,  
+`midiMapLibrary`, `midiMapFX`, per control side), so one channel plan  
+lives in exactly one place. A factory (`factory.getMidiMap(type,  
+instance)`, VCI-proven) is the only place map instances are built: it  
+constructs each instance on first request, caches it, and every  
+consumer of that channel plan receives the same instance (VCI: Shift,  
+Channel and Deck share the one `midiMapDecks('A')`; Master and Library  
+share `midiMapGlobal`). The factory's two axes split by architecture:  
+on the VCI the type axis follows the channel partition; on the  
+DN-SC-2000 the instance axis names the side (one channel pair selected  
+in hardware) and the type axis names the control section, so both axes  
+carry information. Map instances carry their settings-derived context  
+(group numbers, fx unit numbers).  
+Selectors die at the construction boundary, in the factory  
 call: within-channel axes (a unit axis indexed by control number) are  
 resolved by the factory from the channel plan's indexed entries —  
 containers never navigate into a shared map.  

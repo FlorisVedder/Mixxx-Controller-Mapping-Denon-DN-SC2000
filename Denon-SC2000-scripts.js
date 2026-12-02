@@ -188,10 +188,12 @@ DnSc2000.midiMapBase = function () {
 };
 
 /**
- * The per-side global map: the controller has two identical control
- * sides (blue on the midiChannel setting, red on the next channel);
- * the channel plan mirrors the legacy hardware constructors above,
- * which die with the remaining container migrations.
+ * Controller base of the DN-SC2000 maps (standard section 3): the
+ * per-side plan, held exactly once for every map type of this
+ * controller. The side channel follows the midiChannel setting (blue
+ * on it, red one channel up); the deck group follows the blueDeck/
+ * redDeck settings. Plan only, no Element tables: the concrete maps
+ * below own those.
  *
  * Channel conventions all agree on the human 1-based numbers: the
  * midiChannel setting stores the human channel number (like its option
@@ -199,7 +201,7 @@ DnSc2000.midiMapBase = function () {
  * nibble plus one), so the blue side reads the setting directly and
  * the red side is one channel up.
  */
-DnSc2000.midiMapGlobal = function (instance) {
+DnSc2000.midiMapBaseDN = function (instance) {
     this.prototype = DnSc2000.midiMapBase;
     this.prototype.call(this);
 
@@ -209,16 +211,39 @@ DnSc2000.midiMapGlobal = function (instance) {
         'A': CHANNEL_BLUE,
         'B': CHANNEL_RED,
     };
+    const DECK_SETTINGS = {
+        'A': "blueDeck",
+        'B': "redDeck",
+    };
+
+    this.channel = MIDI_CHANNELS[instance];
+    this.getGroupNumber = function () {
+        return parseInt(engine.getSetting(DECK_SETTINGS[instance]));
+    };
+};
+
+/**
+ * The per-side deck map (standard section 3): the deck section of one
+ * control side, the shift entry included, same name and same meaning
+ * as the VCI's midiMapDecks (the map a deck-side container consumes);
+ * the deck entries themselves migrate here with their container
+ * stage.
+ */
+DnSc2000.midiMapDecks = function (instance) {
+    this.prototype = DnSc2000.midiMapBaseDN;
+    this.prototype.call(this, instance);
 
     this.input = {
-        'shift': new this.Element(MIDI_CHANNELS[instance], 0x60),
+        'shift': new this.Element(this.channel, 0x60),
     };
 };
 
 /**
  * The only place map instances are built (standard section 3):
  * constructs each instance on first request and caches it, so every
- * consumer of a channel plan receives the same instance.
+ * consumer of a channel plan receives the same instance. A MIDI map
+ * is the controller's passive message table; the mapping itself
+ * lives in the components.
  */
 DnSc2000.factory = {
     getMidiMap: function(type, instance){
@@ -267,8 +292,8 @@ DnSc2000.init = function () {
     let fxDeckB = [engine.getSetting("redDeckFx1"), engine.getSetting("redDeckFx2")];
     let hardwareDeckB = new DnSc2000.DeckHardware(midiChannelDeckB, parseInt(engine.getSetting("redDeck")), fxDeckB);
 
-    this.globalA = new DnSc2000.Global(this.factory.getMidiMap('midiMapGlobal', 'A'));
-    this.globalB = new DnSc2000.Global(this.factory.getMidiMap('midiMapGlobal', 'B'));
+    this.globalA = new DnSc2000.Global(this.factory.getMidiMap('midiMapDecks', 'A'));
+    this.globalB = new DnSc2000.Global(this.factory.getMidiMap('midiMapDecks', 'B'));
 
     this.libraryA = new DnSc2000.Library(hardwareDeckA);
     this.libraryB = new DnSc2000.Library(hardwareDeckB);
