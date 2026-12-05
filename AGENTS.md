@@ -74,22 +74,22 @@ side channel from the `midiChannel` setting, deck group from the
 `blueDeck`/`redDeck` settings), specialized by concrete map types named  
 for the container family that consumes them (VCI: `midiMapDecks(deck)`  
 per deck channel plan, `midiMapGlobal()`; DN-SC-2000: `midiMapDecks`,  
-`midiMapLibrary`, `midiMapFX`, per control side), so one channel plan  
-lives in exactly one place. A factory (`factory.getMidiMap(type,  
-instance)`, VCI-proven) is the only place map instances are built: it  
-constructs each instance on first request, caches it, and every  
-consumer of that channel plan receives the same instance (VCI: Shift,  
-Channel and Deck share the one `midiMapDecks('A')`; Master and Library  
-share `midiMapGlobal`). The factory's two axes split by architecture:  
-on the VCI the type axis follows the channel partition; on the  
-DN-SC-2000 the instance axis names the side (one channel pair selected  
-in hardware) and the type axis names the control section, so both axes  
-carry information. Map instances carry their settings-derived context  
-(group numbers, fx unit numbers).  
+`midiMapLibrary`, `midiMapFX1`/`midiMapFX2`, per control side), so  
+one channel plan lives in exactly one place. A factory  
+(`factory.getMidiMap(type, instance)`, VCI-proven) is the only place  
+map instances are built: it constructs each instance on first request,  
+caches it, and every consumer of that channel plan receives the same  
+instance (VCI: Shift, Channel and Deck share the one `midiMapDecks('A')`;  
+Master and Library share `midiMapGlobal`). The factory's two axes split  
+by architecture: on the VCI the type axis follows the channel  
+partition; on the DN-SC-2000 the instance axis names the side (one  
+channel pair selected in hardware) and the type axis names the  
+control section, so both axes carry information. Map instances  
+carry their settings-derived context (group numbers, fx unit numbers).  
 Selectors die at the construction boundary, in the factory  
-call: within-channel axes (a unit axis indexed by control number) are  
-resolved by the factory from the channel plan's indexed entries —  
-containers never navigate into a shared map.  
+call: within-channel axes (a unit axis) are resolved by the type  
+naming the unit (DN-SC-2000: `midiMapFX1`/`midiMapFX2`); containers  
+never navigate into a shared map.  
 - **Container topology** (settled November 2026): `init` constructs every  
 container; a container receives exactly one specialized map argument (VCI:  
 `new VCI400.FX(factory.getMidiMap('midiMapFX', 'left'))`) and does not  
@@ -110,8 +110,8 @@ hardware deviates from the controller's norm (`pflPressOnly`,
 folded into the blueprint project — staged per component group so each  
 commit stays readable, loadable, and revertable. DN first: commit 1 =  
 `midiMapBase` infrastructure + Global (infra alone would be dead code);  
-then Library; EffectUnit (first structural test: indexed unit-axis  
-entries); Deck last (jogwheel `wheel`/`touch` and pitch `msb`/`lsb`  
+then Library; EffectUnit (first structural test: per-unit map types);  
+Deck last (jogwheel `wheel`/`touch` and pitch `msb`/`lsb`  
 concentrate there — may split into two commits: flat controls first,  
 multi-signal forms second). Then AMX, porting the validated pattern.  
 Both binding forms (§4) coexist mid-migration — they never interact per  
@@ -270,12 +270,13 @@ porting (§11).
 - Unit axes come in two hardware shapes. **Hardware unit axis** — the controls  
 exist per unit (different channels or ctrl numbers): handled at the layout  
 (§3/§7); channel-based axes are one Element map per unit on that unit's  
-channel (VCI-400: left/right FX sections, ch 13/14), ctrl-number-based axes  
-are indexed Element entries per unit (DN-SC-2000's unit axis — after its  
-layout migration, §3); all variants are bound simultaneously (§7 bind-all),  
-so the unit switch needs no script reaction. **Software unit axis** — one  
-physical section drives whichever unit is selected in software: nothing to  
-bind-all; the switching lives in the container (rebinding), not the layout.
+channel (VCI-400: left/right FX sections, ch 13/14), ctrl-number-based  
+axes are one map type per unit, distinguished by control numbers  
+(DN-SC-2000: `midiMapFX1`/`midiMapFX2`, per control side, §3); all  
+variants are bound simultaneously (§7 bind-all), so the unit switch  
+needs no script reaction. **Software unit axis** — one physical section  
+drives whichever unit is selected in software: nothing to bind-all; the  
+switching lives in the container (rebinding), not the layout.  
 - Container-side: one `components.ComponentContainer` subclass per unit,  
 constructed against explicit unit groups. This is what both current  
 mappings do (`VCI400.FX`, `DnSc2000.EffectUnit`); **neither uses the**  
@@ -405,7 +406,7 @@ a mature ecosystem's own standards are evidence too.
 
 | Axis         | AMX                     | DN-SC-2000                                 | VCI-400                        |
 | ------------ | ----------------------- | ------------------------------------------ | ------------------------------ |
-| Layout style | arrays + `getControl`   | **Global** migrated (stage 1); rest arrays | **Element objects** standard   |
+| Layout style | arrays + `getControl`   | **Global/Library/FX migrated**; decks rest arrays | **Element objects** standard   |
 | Shift        | observer module         | shared closure, asymmetric                 | shared closure, 4x duplication |
 | Settings     | none                    | 7 options standard                         | 6 options                      |
 | LED outKeys  | 0                       | 7                                          | 11                             |
