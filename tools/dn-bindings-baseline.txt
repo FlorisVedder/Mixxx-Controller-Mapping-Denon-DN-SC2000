@@ -54,38 +54,38 @@ deckB.pitchFader           [Channel2]                         rate              
 deckB.playButton           [Channel2]                         play                      play_indicator            [0x91, 0x43] [0x81, 0x43]                              [0xB1, 0x4B]  0x27
 deckB.size                 [Channel2]                         beatloop_size             -                         [0xB1, 0x5D]                                           -             -
 deckB.syncButton           [Channel2]                         -                         sync_enabled              [0x91, 0x6B] [0x81, 0x6B]                              [0xB1, 0x4B]  0x09
-fxA.fxUnit0.dryWet         [EffectRack1_EffectUnit1]          mix                       -                         [0xB0, 0x55]                                           -             -
-fxA.fxUnit0.dryWetClick    [EffectRack1_EffectUnit1]          group_[Headphone]_enable  group_[Headphone]_enable  [0x90, 0x15] [0x80, 0x15]                              [0xB0, 0x4B]  0x5C
-fxA.fxUnit0.param1Click    [EffectRack1_EffectUnit1_Effect1]  enabled                   enabled                   [0x90, 0x12] [0x80, 0x12]                              [0xB0, 0x4B]  0x5D
-fxA.fxUnit0.param1Turn     [EffectRack1_EffectUnit1_Effect1]  meta                      -                         [0xB0, 0x56]                                           -             -
-fxA.fxUnit0.param2Click    [EffectRack1_EffectUnit1_Effect2]  enabled                   enabled                   [0x90, 0x13] [0x80, 0x13]                              [0xB0, 0x4B]  0x5E
-fxA.fxUnit0.param2Turn     [EffectRack1_EffectUnit1_Effect2]  meta                      -                         [0xB0, 0x57]                                           -             -
-fxA.fxUnit0.param3Click    [EffectRack1_EffectUnit1_Effect3]  enabled                   enabled                   [0x90, 0x14] [0x80, 0x14]                              [0xB0, 0x4B]  0x5F
-fxA.fxUnit0.param3Turn     [EffectRack1_EffectUnit1_Effect3]  meta                      -                         [0xB0, 0x58]                                           -             -
-fxA.fxUnit1.dryWet         [EffectRack1_EffectUnit2]          mix                       -                         [0xB0, 0x59]                                           -             -
-fxA.fxUnit1.dryWetClick    [EffectRack1_EffectUnit2]          group_[Headphone]_enable  group_[Headphone]_enable  [0x90, 0x55] [0x80, 0x55]                              [0xB0, 0x4B]  0x60
-fxA.fxUnit1.param1Click    [EffectRack1_EffectUnit2_Effect1]  enabled                   enabled                   [0x90, 0x52] [0x80, 0x52]                              [0xB0, 0x4B]  0x61
-fxA.fxUnit1.param1Turn     [EffectRack1_EffectUnit2_Effect1]  meta                      -                         [0xB0, 0x5A]                                           -             -
-fxA.fxUnit1.param2Click    [EffectRack1_EffectUnit2_Effect2]  enabled                   enabled                   [0x90, 0x53] [0x80, 0x53]                              [0xB0, 0x4B]  0x62
-fxA.fxUnit1.param2Turn     [EffectRack1_EffectUnit2_Effect2]  meta                      -                         [0xB0, 0x5B]                                           -             -
-fxA.fxUnit1.param3Click    [EffectRack1_EffectUnit2_Effect3]  enabled                   enabled                   [0x90, 0x54] [0x80, 0x54]                              [0xB0, 0x4B]  0x63
-fxA.fxUnit1.param3Turn     [EffectRack1_EffectUnit2_Effect3]  meta                      -                         [0xB0, 0x5C]                                           -             -
-fxB.fxUnit0.dryWet         [EffectRack1_EffectUnit1]          mix                       -                         [0xB1, 0x55]                                           -             -
-fxB.fxUnit0.dryWetClick    [EffectRack1_EffectUnit1]          group_[Headphone]_enable  group_[Headphone]_enable  [0x91, 0x15] [0x81, 0x15]                              [0xB1, 0x4B]  0x5C
-fxB.fxUnit0.param1Click    [EffectRack1_EffectUnit1_Effect1]  enabled                   enabled                   [0x91, 0x12] [0x81, 0x12]                              [0xB1, 0x4B]  0x5D
-fxB.fxUnit0.param1Turn     [EffectRack1_EffectUnit1_Effect1]  meta                      -                         [0xB1, 0x56]                                           -             -
-fxB.fxUnit0.param2Click    [EffectRack1_EffectUnit1_Effect2]  enabled                   enabled                   [0x91, 0x13] [0x81, 0x13]                              [0xB1, 0x4B]  0x5E
-fxB.fxUnit0.param2Turn     [EffectRack1_EffectUnit1_Effect2]  meta                      -                         [0xB1, 0x57]                                           -             -
-fxB.fxUnit0.param3Click    [EffectRack1_EffectUnit1_Effect3]  enabled                   enabled                   [0x91, 0x14] [0x81, 0x14]                              [0xB1, 0x4B]  0x5F
-fxB.fxUnit0.param3Turn     [EffectRack1_EffectUnit1_Effect3]  meta                      -                         [0xB1, 0x58]                                           -             -
-fxB.fxUnit1.dryWet         [EffectRack1_EffectUnit2]          mix                       -                         [0xB1, 0x59]                                           -             -
-fxB.fxUnit1.dryWetClick    [EffectRack1_EffectUnit2]          group_[Headphone]_enable  group_[Headphone]_enable  [0x91, 0x55] [0x81, 0x55]                              [0xB1, 0x4B]  0x60
-fxB.fxUnit1.param1Click    [EffectRack1_EffectUnit2_Effect1]  enabled                   enabled                   [0x91, 0x52] [0x81, 0x52]                              [0xB1, 0x4B]  0x61
-fxB.fxUnit1.param1Turn     [EffectRack1_EffectUnit2_Effect1]  meta                      -                         [0xB1, 0x5A]                                           -             -
-fxB.fxUnit1.param2Click    [EffectRack1_EffectUnit2_Effect2]  enabled                   enabled                   [0x91, 0x53] [0x81, 0x53]                              [0xB1, 0x4B]  0x62
-fxB.fxUnit1.param2Turn     [EffectRack1_EffectUnit2_Effect2]  meta                      -                         [0xB1, 0x5B]                                           -             -
-fxB.fxUnit1.param3Click    [EffectRack1_EffectUnit2_Effect3]  enabled                   enabled                   [0x91, 0x54] [0x81, 0x54]                              [0xB1, 0x4B]  0x63
-fxB.fxUnit1.param3Turn     [EffectRack1_EffectUnit2_Effect3]  meta                      -                         [0xB1, 0x5C]                                           -             -
+fxA.fxUnit1.dryWet         [EffectRack1_EffectUnit1]          mix                       -                         [0xB0, 0x55]                                           -             -
+fxA.fxUnit1.dryWetClick    [EffectRack1_EffectUnit1]          group_[Headphone]_enable  group_[Headphone]_enable  [0x90, 0x15] [0x80, 0x15]                              [0xB0, 0x4B]  0x5C
+fxA.fxUnit1.param1Click    [EffectRack1_EffectUnit1_Effect1]  enabled                   enabled                   [0x90, 0x12] [0x80, 0x12]                              [0xB0, 0x4B]  0x5D
+fxA.fxUnit1.param1Turn     [EffectRack1_EffectUnit1_Effect1]  meta                      -                         [0xB0, 0x56]                                           -             -
+fxA.fxUnit1.param2Click    [EffectRack1_EffectUnit1_Effect2]  enabled                   enabled                   [0x90, 0x13] [0x80, 0x13]                              [0xB0, 0x4B]  0x5E
+fxA.fxUnit1.param2Turn     [EffectRack1_EffectUnit1_Effect2]  meta                      -                         [0xB0, 0x57]                                           -             -
+fxA.fxUnit1.param3Click    [EffectRack1_EffectUnit1_Effect3]  enabled                   enabled                   [0x90, 0x14] [0x80, 0x14]                              [0xB0, 0x4B]  0x5F
+fxA.fxUnit1.param3Turn     [EffectRack1_EffectUnit1_Effect3]  meta                      -                         [0xB0, 0x58]                                           -             -
+fxA.fxUnit2.dryWet         [EffectRack1_EffectUnit2]          mix                       -                         [0xB0, 0x59]                                           -             -
+fxA.fxUnit2.dryWetClick    [EffectRack1_EffectUnit2]          group_[Headphone]_enable  group_[Headphone]_enable  [0x90, 0x55] [0x80, 0x55]                              [0xB0, 0x4B]  0x60
+fxA.fxUnit2.param1Click    [EffectRack1_EffectUnit2_Effect1]  enabled                   enabled                   [0x90, 0x52] [0x80, 0x52]                              [0xB0, 0x4B]  0x61
+fxA.fxUnit2.param1Turn     [EffectRack1_EffectUnit2_Effect1]  meta                      -                         [0xB0, 0x5A]                                           -             -
+fxA.fxUnit2.param2Click    [EffectRack1_EffectUnit2_Effect2]  enabled                   enabled                   [0x90, 0x53] [0x80, 0x53]                              [0xB0, 0x4B]  0x62
+fxA.fxUnit2.param2Turn     [EffectRack1_EffectUnit2_Effect2]  meta                      -                         [0xB0, 0x5B]                                           -             -
+fxA.fxUnit2.param3Click    [EffectRack1_EffectUnit2_Effect3]  enabled                   enabled                   [0x90, 0x54] [0x80, 0x54]                              [0xB0, 0x4B]  0x63
+fxA.fxUnit2.param3Turn     [EffectRack1_EffectUnit2_Effect3]  meta                      -                         [0xB0, 0x5C]                                           -             -
+fxB.fxUnit1.dryWet         [EffectRack1_EffectUnit1]          mix                       -                         [0xB1, 0x55]                                           -             -
+fxB.fxUnit1.dryWetClick    [EffectRack1_EffectUnit1]          group_[Headphone]_enable  group_[Headphone]_enable  [0x91, 0x15] [0x81, 0x15]                              [0xB1, 0x4B]  0x5C
+fxB.fxUnit1.param1Click    [EffectRack1_EffectUnit1_Effect1]  enabled                   enabled                   [0x91, 0x12] [0x81, 0x12]                              [0xB1, 0x4B]  0x5D
+fxB.fxUnit1.param1Turn     [EffectRack1_EffectUnit1_Effect1]  meta                      -                         [0xB1, 0x56]                                           -             -
+fxB.fxUnit1.param2Click    [EffectRack1_EffectUnit1_Effect2]  enabled                   enabled                   [0x91, 0x13] [0x81, 0x13]                              [0xB1, 0x4B]  0x5E
+fxB.fxUnit1.param2Turn     [EffectRack1_EffectUnit1_Effect2]  meta                      -                         [0xB1, 0x57]                                           -             -
+fxB.fxUnit1.param3Click    [EffectRack1_EffectUnit1_Effect3]  enabled                   enabled                   [0x91, 0x14] [0x81, 0x14]                              [0xB1, 0x4B]  0x5F
+fxB.fxUnit1.param3Turn     [EffectRack1_EffectUnit1_Effect3]  meta                      -                         [0xB1, 0x58]                                           -             -
+fxB.fxUnit2.dryWet         [EffectRack1_EffectUnit2]          mix                       -                         [0xB1, 0x59]                                           -             -
+fxB.fxUnit2.dryWetClick    [EffectRack1_EffectUnit2]          group_[Headphone]_enable  group_[Headphone]_enable  [0x91, 0x55] [0x81, 0x55]                              [0xB1, 0x4B]  0x60
+fxB.fxUnit2.param1Click    [EffectRack1_EffectUnit2_Effect1]  enabled                   enabled                   [0x91, 0x52] [0x81, 0x52]                              [0xB1, 0x4B]  0x61
+fxB.fxUnit2.param1Turn     [EffectRack1_EffectUnit2_Effect1]  meta                      -                         [0xB1, 0x5A]                                           -             -
+fxB.fxUnit2.param2Click    [EffectRack1_EffectUnit2_Effect2]  enabled                   enabled                   [0x91, 0x53] [0x81, 0x53]                              [0xB1, 0x4B]  0x62
+fxB.fxUnit2.param2Turn     [EffectRack1_EffectUnit2_Effect2]  meta                      -                         [0xB1, 0x5B]                                           -             -
+fxB.fxUnit2.param3Click    [EffectRack1_EffectUnit2_Effect3]  enabled                   enabled                   [0x91, 0x54] [0x81, 0x54]                              [0xB1, 0x4B]  0x63
+fxB.fxUnit2.param3Turn     [EffectRack1_EffectUnit2_Effect3]  meta                      -                         [0xB1, 0x5C]                                           -             -
 globalA.shiftButton        [Global]                           -                         -                         [0x90, 0x60] [0x80, 0x60]                              -             -
 globalB.shiftButton        [Global]                           -                         -                         [0x91, 0x60] [0x81, 0x60]                              -             -
 libraryA.browseButton      [Library]                          clear_search              -                         [0x90, 0x64]                                           -             -

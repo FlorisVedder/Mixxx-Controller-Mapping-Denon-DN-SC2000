@@ -87,14 +87,6 @@ DnSc2000.DeckHardware = function (midiChannel, groupNumber, fxMapping) {
     this.prototype = DnSc2000.Hardware;
     this.prototype.call(this, midiChannel, groupNumber, fxMapping);
     this.controlList = {
-        'dryWetTurn': [0x55, 0x59],
-        'param1Turn': [0x56, 0x5A],
-        'param2Turn': [0x57, 0x5B],
-        'param3Turn': [0x58, 0x5C],
-        'dryWetClick': [0x15, 0x55],
-        'param1Click': [0x12, 0x52],
-        'param2Click': [0x13, 0x53],
-        'param3Click': [0x14, 0x54],
         // selectors
         'fxUnitSelector': 0x58,
         'deckChg': 0x03,
@@ -134,10 +126,6 @@ DnSc2000.DeckHardware = function (midiChannel, groupNumber, fxMapping) {
     };
 
     this.ledList = {
-        'dryWet': [0x5C, 0x60],
-        'param1': [0x5D, 0x61],
-        'param2': [0x5E, 0x62],
-        'param3': [0x5F, 0x63],
         'fx': [0x5A, 0x5B],
         'keyLock': 0x08,
         'sync': 0x09,
@@ -243,6 +231,78 @@ DnSc2000.midiMapLibrary = function (instance) {
 };
 
 /**
+ * The per-side fx unit 1 map: the fx section of one control side,
+ * unit number via getGroupNumber().
+ */
+DnSc2000.midiMapFX1 = function (instance) {
+    this.prototype = DnSc2000.midiMapBaseDN;
+    this.prototype.call(this, instance);
+
+    const FX_UNIT_SETTINGS = {
+        'A': "blueDeckFx1",
+        'B': "redDeckFx1",
+    };
+
+    this.getGroupNumber = function () {
+        return parseInt(engine.getSetting(FX_UNIT_SETTINGS[instance]));
+    };
+
+    this.input = {
+        'dryWetTurn': new this.Element(this.channel, 0x55),
+        'param1Turn': new this.Element(this.channel, 0x56),
+        'param2Turn': new this.Element(this.channel, 0x57),
+        'param3Turn': new this.Element(this.channel, 0x58),
+        'dryWetClick': new this.Element(this.channel, 0x15),
+        'param1Click': new this.Element(this.channel, 0x12),
+        'param2Click': new this.Element(this.channel, 0x13),
+        'param3Click': new this.Element(this.channel, 0x14),
+    };
+
+    this.output = {
+        'dryWet': 0x5C,
+        'param1': 0x5D,
+        'param2': 0x5E,
+        'param3': 0x5F,
+    };
+};
+
+/**
+ * The per-side fx unit 2 map: the fx section of one control side,
+ * unit number via getGroupNumber().
+ */
+DnSc2000.midiMapFX2 = function (instance) {
+    this.prototype = DnSc2000.midiMapBaseDN;
+    this.prototype.call(this, instance);
+
+    const FX_UNIT_SETTINGS = {
+        'A': "blueDeckFx2",
+        'B': "redDeckFx2",
+    };
+
+    this.getGroupNumber = function () {
+        return parseInt(engine.getSetting(FX_UNIT_SETTINGS[instance]));
+    };
+
+    this.input = {
+        'dryWetTurn': new this.Element(this.channel, 0x59),
+        'param1Turn': new this.Element(this.channel, 0x5A),
+        'param2Turn': new this.Element(this.channel, 0x5B),
+        'param3Turn': new this.Element(this.channel, 0x5C),
+        'dryWetClick': new this.Element(this.channel, 0x55),
+        'param1Click': new this.Element(this.channel, 0x52),
+        'param2Click': new this.Element(this.channel, 0x53),
+        'param3Click': new this.Element(this.channel, 0x54),
+    };
+
+    this.output = {
+        'dryWet': 0x60,
+        'param1': 0x61,
+        'param2': 0x62,
+        'param3': 0x63,
+    };
+};
+
+/**
  * The only place map instances are built (standard section 3):
  * constructs each instance on first request and caches it, so every
  * consumer of a channel plan receives the same instance. A MIDI map
@@ -305,8 +365,13 @@ DnSc2000.init = function () {
     this.deckA = new DnSc2000.Deck(hardwareDeckA);
     this.deckB = new DnSc2000.Deck(hardwareDeckB);
 
-    this.fxA = new DnSc2000.FX(hardwareDeckA);
-    this.fxB = new DnSc2000.FX(hardwareDeckB);
+    this.fxA = new DnSc2000.FX();
+    this.fxA.fxUnit1 = new DnSc2000.EffectUnit(this.factory.getMidiMap('midiMapFX1', 'A'));
+    this.fxA.fxUnit2 = new DnSc2000.EffectUnit(this.factory.getMidiMap('midiMapFX2', 'A'));
+
+    this.fxB = new DnSc2000.FX();
+    this.fxB.fxUnit1 = new DnSc2000.EffectUnit(this.factory.getMidiMap('midiMapFX1', 'B'));
+    this.fxB.fxUnit2 = new DnSc2000.EffectUnit(this.factory.getMidiMap('midiMapFX2', 'B'));
 
     this.globalA.shiftButton.registerComponent(this.libraryA);
     this.globalB.shiftButton.registerComponent(this.libraryB);
@@ -336,15 +401,14 @@ DnSc2000.shutdown = function () {
 //*                                                                  *//
 ////////////////////////////////////////////////////////////////////////
 
-DnSc2000.EffectUnit = function(hardware, index) {
-    const NOTE_ON = hardware.getNoteOn();
-    const NOTE_OFF = hardware.getNoteOff();
-    const CONTROL_CHANGE = hardware.getControlChange();
-    const UNIT_NUMBER = hardware.getFxUnitNumber(index);
+DnSc2000.EffectUnit = function(midiMap) {
+    const INPUT = midiMap.input;
+    const OUTPUT = midiMap.output;
+    const UNIT_NUMBER = midiMap.getGroupNumber();
     const STEP_SIZE = 0.05
 
     this.dryWet = new components.Encoder({
-        midiIn: [CONTROL_CHANGE, hardware.getControl('dryWetTurn', index)],
+        midiIn: [INPUT.dryWetTurn.continuesControl, INPUT.dryWetTurn.controlNumber],
         input: function (channel, control, value) {
             if (value === ENCODER_RIGHT) {
                 this.inSetParameter(this.inGetParameter() + STEP_SIZE);
@@ -361,8 +425,8 @@ DnSc2000.EffectUnit = function(hardware, index) {
     });
 
     this.dryWetClick = new components.Button({
-        midiIn: [[NOTE_ON, hardware.getControl('dryWetClick', index)], [NOTE_OFF, hardware.getControl('dryWetClick', index)]],
-        midiOut: [CONTROL_CHANGE, LED_ON],
+        midiIn: [[INPUT.dryWetClick.noteOn, INPUT.dryWetClick.controlNumber], [INPUT.dryWetClick.noteOff, INPUT.dryWetClick.controlNumber]],
+        midiOut: [INPUT.dryWetTurn.continuesControl, LED_ON],
         type: components.Button.prototype.types.toggle,
         unshift: function () {
             this.inKey = "group_[Headphone]_enable";
@@ -372,13 +436,13 @@ DnSc2000.EffectUnit = function(hardware, index) {
             this.inKey = "mix_mode";
             this.outKey = "mix_mode";
         },
-        led: hardware.getLed('dryWet', index),
+        led: OUTPUT.dryWet,
         outValueScale: DnSc2000.replacements.ledOutValueScale,
     });
 
     for (let i = 1; i <= 3; i++) {
         this['param' + i + 'Turn']= new components.Encoder({
-            midiIn: [CONTROL_CHANGE, hardware.getControl(`param${i}Turn`, index)],
+            midiIn: [INPUT['param' + i + 'Turn'].continuesControl, INPUT['param' + i + 'Turn'].controlNumber],
             inKey: 'meta',
             input: function (channel, control, value) {
                 if (value === ENCODER_RIGHT) {
@@ -397,13 +461,13 @@ DnSc2000.EffectUnit = function(hardware, index) {
         });
 
         this['param' + i + 'Click'] = new components.Button({
-            midiIn: [[NOTE_ON, hardware.getControl(`param${i}Click`, index)], [NOTE_OFF, hardware.getControl(`param${i}Click`, index)]],
-            midiOut: [CONTROL_CHANGE, LED_ON],
+            midiIn: [[INPUT['param' + i + 'Click'].noteOn, INPUT['param' + i + 'Click'].controlNumber], [INPUT['param' + i + 'Click'].noteOff, INPUT['param' + i + 'Click'].controlNumber]],
+            midiOut: [INPUT['param' + i + 'Turn'].continuesControl, LED_ON],
             inKey: 'enabled',
             outKey: 'enabled',
             group: `[EffectRack1_EffectUnit${UNIT_NUMBER}_Effect${i}]`,
             type: components.Button.prototype.types.toggle,
-            led: hardware.getLed(`param${i}`, index),
+            led: OUTPUT['param' + i],
             outValueScale: DnSc2000.replacements.ledOutValueScale,
         });
     }
@@ -418,15 +482,10 @@ DnSc2000.EffectUnit = function(hardware, index) {
 DnSc2000.EffectUnit.prototype = new components.ComponentContainer();
 
 /**
- * FX section container: the per-unit EffectUnit children, constructed
- * at init (container topology, AGENTS.md section 3 - init constructs
- * every container; an index parameter only reaches into a shared map).
+ * FX section container: layout structure only; the per-unit EffectUnit
+ * children are constructed at init and assigned here.
  */
-DnSc2000.FX = function (hardware) {
-    for (let i = 0; i < 2; i++){
-        this["fxUnit" + i] = new DnSc2000.EffectUnit(hardware, i);
-    }
-};
+DnSc2000.FX = function () {};
 DnSc2000.FX.prototype = new components.ComponentContainer();
 
 DnSc2000.Global = function(midiMap) {
