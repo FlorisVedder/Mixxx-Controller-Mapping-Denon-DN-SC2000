@@ -7,143 +7,21 @@
  */
 var DnSc2000 = {};
 
-
-const SWITCH_ON = 0x01;
-const VALUE_ON = 0X40;
-// const VALUE_OFF = 0X00;
-const ENCODER_LEFT = 0X7F;
-const ENCODER_RIGHT = 0X00;
-const LED_ON = 0x4A;
-const LED_OFF = 0x4B;
-const LED_FLASH = 0x4C;
 const NOTE_ON = 0x90;
 const NOTE_OFF = 0x80;
 const CONTINUOUS_CONTROL = 0xB0;
+const ENCODER_LEFT_TURN = 0X7F;
+const ENCODER_BALANCE = 0X40;
+const ENCODER_RIGHT_TURN = 0X00;
 
-////////////////////////////////////////////////////////////////////////
-//*                                                                  *//
-//*      Central object that describes the controller hardware       *//
-//*                                                                  *//
-////////////////////////////////////////////////////////////////////////
+const LED_ON = 0x4A;
+const LED_OFF = 0x4B;
+const LED_FLASH = 0x4C;
 
-DnSc2000.Hardware = function (midiChannel, groupNumber, fxMapping) {
-    this.midiChannel = midiChannel;
-    this.groupNumber = groupNumber;
-    this.fxMapping = fxMapping;
+const VALUE_ON = 0X40;
+const VALUE_OFF = 0X00;
 
-    this.controlList = {};
-    this.ledList = {};
-
-    const NOTE_ON = 0x90;
-    const NOTE_OFF = 0x80;
-    const CONTROL_CHANGE= 0xB0;
-    const PITCH_STATUS = 0xE0;
-
-    this.getGroupNumber = function () {
-        return this.groupNumber;
-    };
-
-    this.getNoteOn = function () {
-        return NOTE_ON + this.midiChannel;
-    };
-
-    this.getNoteOff = function () {
-        return NOTE_OFF + this.midiChannel;
-    };
-
-    this.getControlChange = function () {
-        return CONTROL_CHANGE + this.midiChannel;
-    };
-
-    this.getPitchStatus = function () {
-        return PITCH_STATUS + this.midiChannel;
-    };
-
-    this.getControl = function (controlName, index) {
-        if ("number" === typeof index) {
-            return this.controlList[controlName][index];
-        }
-        return this.controlList[controlName];
-    };
-
-    this.getFxUnitNumber = function (index) {
-        return this.fxMapping[index];
-    };
-
-    this.getLed = function (ledName, index) {
-        if ("number" === typeof index) {
-            return this.ledList[ledName][index];
-        }
-        return this.ledList[ledName];
-    }
-};
-
-/**
- * Hardware information.
- *
- * All controls and leds except the fx section.
- */
-DnSc2000.DeckHardware = function (midiChannel, groupNumber, fxMapping) {
-    this.prototype = DnSc2000.Hardware;
-    this.prototype.call(this, midiChannel, groupNumber, fxMapping);
-    this.controlList = {
-        // selectors
-        'fxUnitSelector': 0x58,
-        'deckChg': 0x03,
-        // loop
-        'loopIn': 0x37,
-        'loopOut': 0x39,
-        'minus': 0x69,
-        'plus': 0x6A,
-        'autoLoop': 0x1D,
-        'filterTurn': 0x5D,
-        'filterClick': 0x68,
-        // hot-cues
-        'hotCue1': 0x17,
-        'hotCue2': 0x18,
-        'hotCue3': 0x19,
-        'hotCue4': 0x20,
-        'hotCue5': 0x21,
-        'hotCue6': 0x22,
-        'hotCue7': 0x23,
-        'hotCue8': 0x24,
-        'hotCueSelect': 0x1A,
-        // transport
-        'backward': 0x11,
-        'forward': 0x10,
-        'cue': 0x42,
-        'play': 0x43,
-        'jogwheel': 0x51,
-        // fx
-        'fx': [0x56, 0x57],
-        // settings
-        'keyLock': 0x06,
-        'sync': 0x6B,
-        // pitch
-        'pitchBendDown': 0x0D,
-        'pitchBendUp': 0x0C,
-        'pitch': 0x5F,
-    };
-
-    this.ledList = {
-        'fx': [0x5A, 0x5B],
-        'keyLock': 0x08,
-        'sync': 0x09,
-        'hotCue1': 0x11,
-        'hotCue2': 0x13,
-        'hotCue3': 0x15,
-        'hotCue4': 0x17,
-        'hotCue5': 0x19,
-        'hotCue6': 0x1B,
-        'hotCue7': 0x1D,
-        'hotCue8': 0x20,
-        'loopIn': 0x24,
-        'loopOut': 0x40,
-        'autoLoop': 0x2B,
-        'cue': 0x26,
-        'play': 0x27,
-    }
-};
+const SWITCH_ON = 0x01;
 
 ////////////////////////////////////////////////////////////////////////
 //*                                                                  *//
@@ -195,6 +73,7 @@ DnSc2000.midiMapBaseDN = function (instance) {
     };
 
     this.channel = MIDI_CHANNELS[instance];
+    this.instance = instance;
     this.getGroupNumber = function () {
         return parseInt(engine.getSetting(DECK_SETTINGS[instance]));
     };
@@ -208,8 +87,64 @@ DnSc2000.midiMapDecks = function (instance) {
     this.prototype = DnSc2000.midiMapBaseDN;
     this.prototype.call(this, instance);
 
+    const PITCH_STATUS = 0xE0;
+    this.pitchStatus = PITCH_STATUS + this.channel - 1;
+
     this.input = {
         'shift': new this.Element(this.channel, 0x60),
+        // loop
+        'loopIn': new this.Element(this.channel, 0x37),
+        'loopOut': new this.Element(this.channel, 0x39),
+        'minus': new this.Element(this.channel, 0x69),
+        'plus': new this.Element(this.channel, 0x6A),
+        'autoLoop': new this.Element(this.channel, 0x1D),
+        'filterTurn': new this.Element(this.channel, 0x5D),
+        'filterClick': new this.Element(this.channel, 0x68),
+        // hot-cues
+        'hotCue1': new this.Element(this.channel, 0x17),
+        'hotCue2': new this.Element(this.channel, 0x18),
+        'hotCue3': new this.Element(this.channel, 0x19),
+        'hotCue4': new this.Element(this.channel, 0x20),
+        'hotCue5': new this.Element(this.channel, 0x21),
+        'hotCue6': new this.Element(this.channel, 0x22),
+        'hotCue7': new this.Element(this.channel, 0x23),
+        'hotCue8': new this.Element(this.channel, 0x24),
+        // transport
+        'backward': new this.Element(this.channel, 0x11),
+        'forward': new this.Element(this.channel, 0x10),
+        'cue': new this.Element(this.channel, 0x42),
+        'play': new this.Element(this.channel, 0x43),
+        'jogWheel': new this.Element(this.channel, 0x51),
+        // fx
+        'fxOn1': new this.Element(this.channel, 0x56),
+        'fxOn2': new this.Element(this.channel, 0x57),
+        // settings
+        'keyLock': new this.Element(this.channel, 0x06),
+        'sync': new this.Element(this.channel, 0x6B),
+        // pitch
+        'pitchBendDown': new this.Element(this.channel, 0x0D),
+        'pitchBendUp': new this.Element(this.channel, 0x0C),
+        'pitch': new this.Element(this.channel, 0x5F),
+    };
+
+    this.output = {
+        'fxOn1': 0x5A,
+        'fxOn2': 0x5B,
+        'keyLock': 0x08,
+        'sync': 0x09,
+        'hotCue1': 0x11,
+        'hotCue2': 0x13,
+        'hotCue3': 0x15,
+        'hotCue4': 0x17,
+        'hotCue5': 0x19,
+        'hotCue6': 0x1B,
+        'hotCue7': 0x1D,
+        'hotCue8': 0x20,
+        'loopIn': 0x24,
+        'loopOut': 0x40,
+        'autoLoop': 0x2B,
+        'cue': 0x26,
+        'play': 0x27,
     };
 };
 
@@ -345,25 +280,14 @@ DnSc2000.factory = {
  * @see https://github.com/mixxxdj/mixxx/wiki/Midi-Scripting#script-file-header
  */
 DnSc2000.init = function () {
-    /* The midiChannel setting stores the human 1-based channel number
-     * (MIDI convention, matching its option labels); the legacy hardware
-     * constructors below count 0-based status offsets. */
-    let midiChannelDeckA = parseInt(engine.getSetting("midiChannel")) - 1;
-    let fxDeckA = [engine.getSetting("blueDeckFx1"), engine.getSetting("blueDeckFx2")];
-    let hardwareDeckA = new DnSc2000.DeckHardware(midiChannelDeckA, parseInt(engine.getSetting("blueDeck")), fxDeckA);
-
-    let midiChannelDeckB = midiChannelDeckA + 1;
-    let fxDeckB = [engine.getSetting("redDeckFx1"), engine.getSetting("redDeckFx2")];
-    let hardwareDeckB = new DnSc2000.DeckHardware(midiChannelDeckB, parseInt(engine.getSetting("redDeck")), fxDeckB);
-
     this.globalA = new DnSc2000.Global(this.factory.getMidiMap('midiMapDecks', 'A'));
     this.globalB = new DnSc2000.Global(this.factory.getMidiMap('midiMapDecks', 'B'));
 
     this.libraryA = new DnSc2000.Library(this.factory.getMidiMap('midiMapLibrary', 'A'));
     this.libraryB = new DnSc2000.Library(this.factory.getMidiMap('midiMapLibrary', 'B'));
 
-    this.deckA = new DnSc2000.Deck(hardwareDeckA);
-    this.deckB = new DnSc2000.Deck(hardwareDeckB);
+    this.deckA = new DnSc2000.Deck(this.factory.getMidiMap('midiMapDecks', 'A'));
+    this.deckB = new DnSc2000.Deck(this.factory.getMidiMap('midiMapDecks', 'B'));
 
     this.fxA = new DnSc2000.FX();
     this.fxA.fxUnit1 = new DnSc2000.EffectUnit(this.factory.getMidiMap('midiMapFX1', 'A'));
@@ -410,9 +334,9 @@ DnSc2000.EffectUnit = function(midiMap) {
     this.dryWet = new components.Encoder({
         midiIn: [INPUT.dryWetTurn.continuesControl, INPUT.dryWetTurn.controlNumber],
         input: function (channel, control, value) {
-            if (value === ENCODER_RIGHT) {
+            if (value === ENCODER_RIGHT_TURN) {
                 this.inSetParameter(this.inGetParameter() + STEP_SIZE);
-            } else if (value === ENCODER_LEFT) {
+            } else if (value === ENCODER_LEFT_TURN) {
                 this.inSetParameter(this.inGetParameter() - STEP_SIZE);
             }
         },
@@ -445,9 +369,9 @@ DnSc2000.EffectUnit = function(midiMap) {
             midiIn: [INPUT['param' + i + 'Turn'].continuesControl, INPUT['param' + i + 'Turn'].controlNumber],
             inKey: 'meta',
             input: function (channel, control, value) {
-                if (value === ENCODER_RIGHT) {
+                if (value === ENCODER_RIGHT_TURN) {
                     this.inSetParameter(this.inGetParameter() + STEP_SIZE);
-                } else if (value === ENCODER_LEFT) {
+                } else if (value === ENCODER_LEFT_TURN) {
                     this.inSetParameter(this.inGetParameter() - STEP_SIZE);
                 }
             },
@@ -525,9 +449,9 @@ DnSc2000.Library = function(midiMap) {
     this.browseTurn = new components.Encoder({
         midiIn: [INPUT.browseTurn.continuesControl, INPUT.browseTurn.controlNumber],
         input: function (channel, control, value) {
-            if (value === ENCODER_RIGHT) {
+            if (value === ENCODER_RIGHT_TURN) {
                 this.inSetParameter(1);
-            } else if (value === ENCODER_LEFT) {
+            } else if (value === ENCODER_LEFT_TURN) {
                 this.inSetParameter(- 1);
             }
         },
@@ -602,36 +526,35 @@ DnSc2000.Library.prototype = new components.ComponentContainer();
 /**
  * Constructor for the deck functionality.
  */
-DnSc2000.Deck = function (hardware) {
-    components.Deck.call(this, hardware.getGroupNumber());
-    const NOTE_ON = hardware.getNoteOn();
-    const NOTE_OFF = hardware.getNoteOff();
-    const CONTROL_CHANGE = hardware.getControlChange();
-    const JOGWHEEL_CENTER = 0X40
+DnSc2000.Deck = function (midiMap) {
+    components.Deck.call(this, midiMap.getGroupNumber());
+    const INPUT = midiMap.input;
+    const OUTPUT = midiMap.output;
 
-    for (let i = 0; i < 2; i++){
+    for (let i = 1; i <= 2; i++) {
+        const fxMidiMap = DnSc2000.factory.getMidiMap('midiMapFX' + i, midiMap.instance);
         this["fxOn" + i] = new components.Button({
-            midiIn: [[NOTE_ON, hardware.getControl('fx', i)], [NOTE_OFF, hardware.getControl('fx', i)]],
-            inKey: "group_[Channel" + hardware.getGroupNumber() + "]_enable",
-            outKey: "group_[Channel" + hardware.getGroupNumber() + "]_enable",
-            midiOut: [CONTROL_CHANGE, LED_ON],
-            led: hardware.getLed('fx', i),
+            midiIn: [[INPUT['fxOn' + i].noteOn, INPUT['fxOn' + i].controlNumber], [INPUT['fxOn' + i].noteOff, INPUT['fxOn' + i].controlNumber]],
+            inKey: "group_[Channel" + midiMap.getGroupNumber() + "]_enable",
+            outKey: "group_[Channel" + midiMap.getGroupNumber() + "]_enable",
+            midiOut: [INPUT['fxOn' + i].continuesControl, LED_ON],
+            led: OUTPUT['fxOn' + i],
             outValueScale: DnSc2000.replacements.ledOutValueScale,
             type: components.Button.prototype.types.toggle,
-            group: "[EffectRack1_EffectUnit" + hardware.getFxUnitNumber(i) + "]",
+            group: "[EffectRack1_EffectUnit" + fxMidiMap.getGroupNumber() + "]",
         });
     }
 
     this.syncButton = new components.SyncButton({
-        midiIn: [[NOTE_ON, hardware.getControl('sync')], [NOTE_OFF, hardware.getControl('sync')]],
-        midiOut: [CONTROL_CHANGE, LED_ON],
-        led: hardware.getLed('sync'),
+        midiIn: [[INPUT.sync.noteOn, INPUT.sync.controlNumber], [INPUT.sync.noteOff, INPUT.sync.controlNumber]],
+        midiOut: [INPUT.sync.continuesControl, LED_ON],
+        led: OUTPUT.sync,
         outValueScale: DnSc2000.replacements.ledOutValueScale,
     });
 
     this.keyLock = new components.Button({
-        midiIn: [[NOTE_ON, hardware.getControl('keyLock')], [NOTE_OFF, hardware.getControl('keyLock')]],
-        midiOut: [CONTROL_CHANGE, LED_ON],
+        midiIn: [[INPUT.keyLock.noteOn, INPUT.keyLock.controlNumber], [INPUT.keyLock.noteOff, INPUT.keyLock.controlNumber]],
+        midiOut: [INPUT.keyLock.continuesControl, LED_ON],
         unshift: function() {
             this.inKey = 'keylock';
             this.outKey = 'keylock';
@@ -644,13 +567,13 @@ DnSc2000.Deck = function (hardware) {
             this.connectMidiOut();
             this.trigger();
         },
-        led: hardware.getLed('keyLock'),
+        led: OUTPUT.keyLock,
         outValueScale: DnSc2000.replacements.ledOutValueScale,
         type: components.Button.prototype.types.toggle,
     });
 
     this.pitchBendDown = new components.Button({
-        midiIn: [[NOTE_ON, hardware.getControl('pitchBendDown')], [NOTE_OFF, hardware.getControl('pitchBendDown')]],
+        midiIn: [[INPUT.pitchBendDown.noteOn, INPUT.pitchBendDown.controlNumber], [INPUT.pitchBendDown.noteOff, INPUT.pitchBendDown.controlNumber]],
         unshift: function() {
             this.inKey = "rate_temp_down";
         },
@@ -659,7 +582,7 @@ DnSc2000.Deck = function (hardware) {
         }
     });
     this.pitchBendUp = new components.Button({
-        midiIn: [[NOTE_ON, hardware.getControl('pitchBendUp')], [NOTE_OFF, hardware.getControl('pitchBendUp')]],
+        midiIn: [[INPUT.pitchBendUp.noteOn, INPUT.pitchBendUp.controlNumber], [INPUT.pitchBendUp.noteOff, INPUT.pitchBendUp.controlNumber]],
         unshift: function() {
             this.inKey = "rate_temp_up";
         },
@@ -669,11 +592,11 @@ DnSc2000.Deck = function (hardware) {
     });
 
     this.size = new components.Encoder({
-        midiIn: [hardware.getControlChange(), hardware.getControl('filterTurn')],
+        midiIn: [INPUT.filterTurn.continuesControl, INPUT.filterTurn.controlNumber],
         input: function (channel, control, value) {
-            if (value === ENCODER_RIGHT) {
+            if (value === ENCODER_RIGHT_TURN) {
                 this.inSetParameter(this.inGetParameter() * 2);
-            } else if (value === ENCODER_LEFT) {
+            } else if (value === ENCODER_LEFT_TURN) {
                 this.inSetParameter(this.inGetParameter() / 2);
             }
         },
@@ -686,7 +609,7 @@ DnSc2000.Deck = function (hardware) {
     });
 
     this.anchor = new components.Button({
-        midiIn: [[NOTE_ON, hardware.getControl('filterClick')], [NOTE_OFF, hardware.getControl('filterClick')]],
+        midiIn: [[INPUT.filterClick.noteOn, INPUT.filterClick.controlNumber], [INPUT.filterClick.noteOff, INPUT.filterClick.controlNumber]],
         unshift: function() {
             this.inKey = "loop_anchor";
             this.type = components.Button.prototype.types.toggle;
@@ -699,40 +622,40 @@ DnSc2000.Deck = function (hardware) {
     });
 
     this.loopIn = new components.Button({
-        midiIn: [[NOTE_ON, hardware.getControl('loopIn')], [NOTE_OFF, hardware.getControl('loopIn')]],
-        midiOut: [CONTROL_CHANGE, LED_ON],
+        midiIn: [[INPUT.loopIn.noteOn, INPUT.loopIn.controlNumber], [INPUT.loopIn.noteOff, INPUT.loopIn.controlNumber]],
+        midiOut: [INPUT.loopIn.continuesControl, LED_ON],
         unshift: function() {
             this.inKey = "loop_in";
         },
         shift: function() {
             this.inKey = "loop_in_goto";
         },
-        led: hardware.getLed('loopIn'),
+        led: OUTPUT.loopIn,
         outValueScale: DnSc2000.replacements.ledOutValueScale,
     });
 
     this.loopOut = new components.Button({
-        midiIn: [[NOTE_ON, hardware.getControl('loopOut')], [NOTE_OFF, hardware.getControl('loopOut')]],
-        midiOut: [CONTROL_CHANGE, LED_ON],
+        midiIn: [[INPUT.loopOut.noteOn, INPUT.loopOut.controlNumber], [INPUT.loopOut.noteOff, INPUT.loopOut.controlNumber]],
+        midiOut: [INPUT.loopOut.continuesControl, LED_ON],
         unshift: function() {
             this.inKey = "loop_out";
         },
         shift: function() {
             this.inKey = "loop_out_goto";
         },
-        led: hardware.getLed('loopOut'),
+        led: OUTPUT.loopOut,
         outValueScale: DnSc2000.replacements.ledOutValueScale,
     });
 
     this.beatJumpBackward = new components.Button({
-        midiIn: [[NOTE_ON, hardware.getControl('minus')], [NOTE_OFF, hardware.getControl('minus')]],
+        midiIn: [[INPUT.minus.noteOn, INPUT.minus.controlNumber], [INPUT.minus.noteOff, INPUT.minus.controlNumber]],
         inKey: "beatjump_backward",
         outValueScale: DnSc2000.replacements.ledOutValueScale,
     });
 
     this.loopActivate = new components.Button({
-        midiIn: [[NOTE_ON, hardware.getControl('autoLoop')], [NOTE_OFF, hardware.getControl('autoLoop')]],
-        midiOut: [CONTROL_CHANGE, LED_ON],
+        midiIn: [[INPUT.autoLoop.noteOn, INPUT.autoLoop.controlNumber], [INPUT.autoLoop.noteOff, INPUT.autoLoop.controlNumber]],
+        midiOut: [INPUT.autoLoop.continuesControl, LED_ON],
         outKey: "loop_enabled",
         unshift: function() {
             this.inKey = "beatloop_activate";
@@ -740,48 +663,48 @@ DnSc2000.Deck = function (hardware) {
         shift: function() {
             this.inKey = "reloop_toggle";
         },
-        led: hardware.getLed('autoLoop'),
+        led: OUTPUT.autoLoop,
         outValueScale: DnSc2000.replacements.ledOutValueScale,
     });
 
     this.beatJumpForward = new components.Button({
-        midiIn: [[NOTE_ON, hardware.getControl('plus')], [NOTE_OFF, hardware.getControl('plus')]],
+        midiIn: [[INPUT.plus.noteOn, INPUT.plus.controlNumber], [INPUT.plus.noteOff, INPUT.plus.controlNumber]],
         inKey: "beatjump_forward",
         outValueScale: DnSc2000.replacements.ledOutValueScale,
     });
 
     for (let i =1; i <= 8; i++) {
         this['hotCue' + i] = new components.HotcueButton({
-            midiIn: [[NOTE_ON, hardware.getControl('hotCue' + i)], [NOTE_OFF, hardware.getControl('hotCue' + i)]],
-            midiOut: [CONTROL_CHANGE, LED_ON],
+            midiIn: [[INPUT['hotCue' + i].noteOn, INPUT['hotCue' + i].controlNumber], [INPUT['hotCue' + i].noteOff, INPUT['hotCue' + i].controlNumber]],
+            midiOut: [INPUT['hotCue' + i].continuesControl, LED_ON],
             number: i,
-            led: hardware.getLed('hotCue' + i),
+            led: OUTPUT['hotCue' + i],
             outValueScale: DnSc2000.replacements.ledOutValueScale,
         });
     }
 
     this.jogWheel = new components.JogWheelBasic({
-        deck: hardware.getGroupNumber(),
+        deck: midiMap.getGroupNumber(),
         wheelResolution: 2200,
         alpha: 1/8,
-        group: "[Channel" + hardware.getGroupNumber() + "]",
-        midiIn: {'wheel': [hardware.getControlChange(), hardware.getControl('jogwheel')], 'touch': [[hardware.getNoteOn(), hardware.getControl('jogwheel')], [hardware.getNoteOff(), hardware.getControl('jogwheel')]]},
+        group: "[Channel" + midiMap.getGroupNumber() + "]",
+        midiIn: {'wheel': [INPUT.jogWheel.continuesControl, INPUT.jogWheel.controlNumber], 'touch': [[INPUT.jogWheel.noteOn, INPUT.jogWheel.controlNumber], [INPUT.jogWheel.noteOff, INPUT.jogWheel.controlNumber]]},
         inValueScale: function (value) {
             let factor = 0.2;
             if (engine.isScratching(this.deck)) {
                 factor = 1;
             }
-            return (value - JOGWHEEL_CENTER) * factor;
+            return (value - ENCODER_BALANCE) * factor;
         },
     });
 
     this.pitchFader = new components.Pot({
-        midiIn: {'msb': [hardware.getPitchStatus(), hardware.getControl('pitch')], 'lsb': [hardware.getPitchStatus(), hardware.getControl('pitch')]},
+        midiIn: {'msb': [midiMap.pitchStatus, INPUT.pitch.controlNumber], 'lsb': [midiMap.pitchStatus, INPUT.pitch.controlNumber]},
         inKey: 'rate',
     });
 
     this.backward = new components.Button({
-        midiIn: [[NOTE_ON, hardware.getControl('backward')], [NOTE_OFF, hardware.getControl('backward')]],
+        midiIn: [[INPUT.backward.noteOn, INPUT.backward.controlNumber], [INPUT.backward.noteOff, INPUT.backward.controlNumber]],
         unshift: function() {
             this.inKey = 'back';
         },
@@ -790,7 +713,7 @@ DnSc2000.Deck = function (hardware) {
         }
     });
     this.forward = new components.Button({
-        midiIn: [[NOTE_ON, hardware.getControl('forward')], [NOTE_OFF, hardware.getControl('forward')]],
+        midiIn: [[INPUT.forward.noteOn, INPUT.forward.controlNumber], [INPUT.forward.noteOff, INPUT.forward.controlNumber]],
         unshift: function() {
             this.inKey = 'fwd';
         },
@@ -800,16 +723,16 @@ DnSc2000.Deck = function (hardware) {
     });
 
     this.cueButton = new components.CueButton({
-        midiIn: [[NOTE_ON, hardware.getControl('cue')], [NOTE_OFF, hardware.getControl('cue')]],
-        midiOut: [CONTROL_CHANGE, LED_ON],
-        led: hardware.getLed('cue'),
+        midiIn: [[INPUT.cue.noteOn, INPUT.cue.controlNumber], [INPUT.cue.noteOff, INPUT.cue.controlNumber]],
+        midiOut: [INPUT.cue.continuesControl, LED_ON],
+        led: OUTPUT.cue,
         outValueScale: DnSc2000.replacements.ledOutValueScale,
     });
 
     this.playButton = new components.PlayButton({
-        midiIn: [[NOTE_ON, hardware.getControl('play')], [NOTE_OFF, hardware.getControl('play')]],
-        midiOut: [CONTROL_CHANGE, LED_ON],
-        led: hardware.getLed('play'),
+        midiIn: [[INPUT.play.noteOn, INPUT.play.controlNumber], [INPUT.play.noteOff, INPUT.play.controlNumber]],
+        midiOut: [INPUT.play.continuesControl, LED_ON],
+        led: OUTPUT.play,
         outValueScale: DnSc2000.replacements.ledOutValueScale,
     });
 
