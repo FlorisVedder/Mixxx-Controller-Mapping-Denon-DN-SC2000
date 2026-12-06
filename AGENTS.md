@@ -66,7 +66,10 @@ masters and regenerated on demand, like this file.
 - Layout entries are **objects, not arrays** (the VCI-400 improvement):  
 `new Element(channel, controlNumber)` exposing per-signal-class status  
 getters — `noteOn`, `noteOff`, `continuesControl` — so status bytes are  
-computed once at the layout level and components never assemble them.
+computed once at the layout level and components never assemble them. A  
+signal class outside the Element contract (DN-SC-2000: the pitch fader's  
+pitch-bend status byte) is likewise computed once on the owning map, as  
+plan data.
 - Structure: a `midiMapBase` defining the shared `Element` class and helpers,  
 then a controller base tier holding that controller's settings-derived  
 plan exactly once, plan only (DN-SC-2000: `midiMapBaseDN(instance)`:  
@@ -406,7 +409,7 @@ a mature ecosystem's own standards are evidence too.
 
 | Axis         | AMX                     | DN-SC-2000                                 | VCI-400                        |
 | ------------ | ----------------------- | ------------------------------------------ | ------------------------------ |
-| Layout style | arrays + `getControl`   | **Global/Library/FX migrated**; decks rest arrays | **Element objects** standard   |
+| Layout style | arrays + `getControl`   | **Element objects** standard (migration complete) | **Element objects** standard   |
 | Shift        | observer module         | shared closure, asymmetric                 | shared closure, 4x duplication |
 | Settings     | none                    | 7 options standard                         | 6 options                      |
 | LED outKeys  | 0                       | 7                                          | 11                             |

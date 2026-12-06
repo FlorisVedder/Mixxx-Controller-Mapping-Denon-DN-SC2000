@@ -6,8 +6,8 @@ deckA.beatJumpBackward     [Channel1]                         beatjump_backward 
 deckA.beatJumpForward      [Channel1]                         beatjump_forward          -                         [0x90, 0x6A] [0x80, 0x6A]                              -             -
 deckA.cueButton            [Channel1]                         cue_default               cue_indicator             [0x90, 0x42] [0x80, 0x42]                              [0xB0, 0x4B]  0x26
 deckA.forward              [Channel1]                         fwd                       -                         [0x90, 0x10] [0x80, 0x10]                              -             -
-deckA.fxOn0                [EffectRack1_EffectUnit1]          group_[Channel1]_enable   group_[Channel1]_enable   [0x90, 0x56] [0x80, 0x56]                              [0xB0, 0x4B]  0x5A
-deckA.fxOn1                [EffectRack1_EffectUnit2]          group_[Channel1]_enable   group_[Channel1]_enable   [0x90, 0x57] [0x80, 0x57]                              [0xB0, 0x4B]  0x5B
+deckA.fxOn1                [EffectRack1_EffectUnit1]          group_[Channel1]_enable   group_[Channel1]_enable   [0x90, 0x56] [0x80, 0x56]                              [0xB0, 0x4B]  0x5A
+deckA.fxOn2                [EffectRack1_EffectUnit2]          group_[Channel1]_enable   group_[Channel1]_enable   [0x90, 0x57] [0x80, 0x57]                              [0xB0, 0x4B]  0x5B
 deckA.hotCue1              [Channel1]                         hotcue_1_activate         hotcue_1_status           [0x90, 0x17] [0x80, 0x17]                              [0xB0, 0x4B]  0x11
 deckA.hotCue2              [Channel1]                         hotcue_2_activate         hotcue_2_status           [0x90, 0x18] [0x80, 0x18]                              [0xB0, 0x4B]  0x13
 deckA.hotCue3              [Channel1]                         hotcue_3_activate         hotcue_3_status           [0x90, 0x19] [0x80, 0x19]                              [0xB0, 0x4B]  0x15
@@ -33,8 +33,8 @@ deckB.beatJumpBackward     [Channel2]                         beatjump_backward 
 deckB.beatJumpForward      [Channel2]                         beatjump_forward          -                         [0x91, 0x6A] [0x81, 0x6A]                              -             -
 deckB.cueButton            [Channel2]                         cue_default               cue_indicator             [0x91, 0x42] [0x81, 0x42]                              [0xB1, 0x4B]  0x26
 deckB.forward              [Channel2]                         fwd                       -                         [0x91, 0x10] [0x81, 0x10]                              -             -
-deckB.fxOn0                [EffectRack1_EffectUnit1]          group_[Channel2]_enable   group_[Channel2]_enable   [0x91, 0x56] [0x81, 0x56]                              [0xB1, 0x4B]  0x5A
-deckB.fxOn1                [EffectRack1_EffectUnit2]          group_[Channel2]_enable   group_[Channel2]_enable   [0x91, 0x57] [0x81, 0x57]                              [0xB1, 0x4B]  0x5B
+deckB.fxOn1                [EffectRack1_EffectUnit1]          group_[Channel2]_enable   group_[Channel2]_enable   [0x91, 0x56] [0x81, 0x56]                              [0xB1, 0x4B]  0x5A
+deckB.fxOn2                [EffectRack1_EffectUnit2]          group_[Channel2]_enable   group_[Channel2]_enable   [0x91, 0x57] [0x81, 0x57]                              [0xB1, 0x4B]  0x5B
 deckB.hotCue1              [Channel2]                         hotcue_1_activate         hotcue_1_status           [0x91, 0x17] [0x81, 0x17]                              [0xB1, 0x4B]  0x11
 deckB.hotCue2              [Channel2]                         hotcue_2_activate         hotcue_2_status           [0x91, 0x18] [0x81, 0x18]                              [0xB1, 0x4B]  0x13
 deckB.hotCue3              [Channel2]                         hotcue_3_activate         hotcue_3_status           [0x91, 0x19] [0x81, 0x19]                              [0xB1, 0x4B]  0x15
