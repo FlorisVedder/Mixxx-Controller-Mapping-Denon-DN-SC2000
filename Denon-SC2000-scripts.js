@@ -10,6 +10,7 @@ var DnSc2000 = {};
 const NOTE_ON = 0x90;
 const NOTE_OFF = 0x80;
 const CONTINUOUS_CONTROL = 0xB0;
+const PITCH_BEND = 0xE0;
 const ENCODER_LEFT_TURN = 0X7F;
 const ENCODER_BALANCE = 0X40;
 const ENCODER_RIGHT_TURN = 0X00;
@@ -43,6 +44,7 @@ DnSc2000.midiMapBase = function () {
         this.noteOn = NOTE_ON + midiIncrement;
         this.noteOff = NOTE_OFF + midiIncrement;
         this.continuesControl = CONTINUOUS_CONTROL + midiIncrement;
+        this.pitchBend = PITCH_BEND + midiIncrement;
     };
 };
 
@@ -86,9 +88,6 @@ DnSc2000.midiMapBaseDN = function (instance) {
 DnSc2000.midiMapDecks = function (instance) {
     this.prototype = DnSc2000.midiMapBaseDN;
     this.prototype.call(this, instance);
-
-    const PITCH_STATUS = 0xE0;
-    this.pitchStatus = PITCH_STATUS + this.channel - 1;
 
     this.input = {
         'shift': new this.Element(this.channel, 0x60),
@@ -699,7 +698,7 @@ DnSc2000.Deck = function (midiMap) {
     });
 
     this.pitchFader = new components.Pot({
-        midiIn: {'msb': [midiMap.pitchStatus, INPUT.pitch.controlNumber], 'lsb': [midiMap.pitchStatus, INPUT.pitch.controlNumber]},
+        midiIn: {'msb': [INPUT.pitch.pitchBend, INPUT.pitch.controlNumber], 'lsb': [INPUT.pitch.pitchBend, INPUT.pitch.controlNumber]},
         inKey: 'rate',
     });
 
