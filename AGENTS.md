@@ -65,11 +65,9 @@ masters and regenerated on demand, like this file.
 
 - Layout entries are **objects, not arrays** (the VCI-400 improvement):  
 `new Element(channel, controlNumber)` exposing per-signal-class status  
-getters — `noteOn`, `noteOff`, `continuesControl` — so status bytes are  
-computed once at the layout level and components never assemble them. A  
-signal class outside the Element contract (DN-SC-2000: the pitch fader's  
-pitch-bend status byte) is likewise computed once on the owning map, as  
-plan data.
+getters — `noteOn`, `noteOff`, `continuesControl`, `pitchBend` — so  
+status bytes are computed once at the layout level and components never  
+assemble them.
 - Structure: a `midiMapBase` defining the shared `Element` class and helpers,  
 then a controller base tier holding that controller's settings-derived  
 plan exactly once, plan only (DN-SC-2000: `midiMapBaseDN(instance)`:  
