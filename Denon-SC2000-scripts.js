@@ -682,7 +682,7 @@ DnSc2000.Deck = function (midiMap) {
 
     this.jogWheel = new components.JogWheelBasic({
         deck: midiMap.getGroupNumber(),
-        wheelResolution: 2200,
+        wheelResolution: 2048,
         alpha: 1/8,
         group: "[Channel" + midiMap.getGroupNumber() + "]",
         midiIn: {'wheel': [INPUT.jogWheel.controlChange, INPUT.jogWheel.controlNumber], 'touch': [[INPUT.jogWheel.noteOn, INPUT.jogWheel.controlNumber], [INPUT.jogWheel.noteOff, INPUT.jogWheel.controlNumber]]},
