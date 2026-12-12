@@ -5,7 +5,7 @@
         <author>Floris Vedder</author>
         <description>Denon DN-SC2000 mapping based on ComponentsJS with midiIn and midiOut mapping. Without control configuration in the XML.</description>
     </info>
-    <controller id="AMXFV">
+    <controller id="DnSc2000">
         <scriptfiles>
             <file filename="midi-components-0-inout.js" />
             <file filename="Denon-SC2000-scripts.js" functionprefix="DnSc2000" />
