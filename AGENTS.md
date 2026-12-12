@@ -378,6 +378,14 @@ After changing a mapping:
 7. Record new hardware facts in the repository's README (hardware
  section) — the repo carries the code, the README carries the wire facts.
  READMEs are regenerated from the knowledge masters on demand.
+8. The gate proves binding equality, not loadability: the dump tool's  
+`script`/`engine` stubs are more permissive than Mixxx. Worked example:  
+the stub's `deckFromGroup` regex tolerates `undefined` where Mixxx's  
+implementation calls `substring` and throws, so removing an option the  
+library unconditionally parses passed the gate, yet crashed Mixxx at  
+load (JogWheelBasic). After any change touching constructors or option  
+objects, load the mapping in real Mixxx once and confirm no error  
+popup; for those patches the gate alone is not sufficient evidence.
 
 ## 12. Code style (cross-project section)
 
