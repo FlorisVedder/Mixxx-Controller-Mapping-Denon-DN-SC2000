@@ -318,7 +318,7 @@ DnSc2000.shutdown = function () {
 
 ////////////////////////////////////////////////////////////////////////
 //*                                                                  *//
-//*  Components JS implementation for a Global and Master container  *//
+//*           Components JS implementation: FX containers            *//
 //*                                                                  *//
 ////////////////////////////////////////////////////////////////////////
 
@@ -408,6 +408,12 @@ DnSc2000.EffectUnit.prototype = new components.ComponentContainer();
  */
 DnSc2000.FX = function () {};
 DnSc2000.FX.prototype = new components.ComponentContainer();
+
+////////////////////////////////////////////////////////////////////////
+//*                                                                  *//
+//*   Components JS implementation: Global and Library containers    *//
+//*                                                                  *//
+////////////////////////////////////////////////////////////////////////
 
 DnSc2000.Global = function(midiMap) {
 
@@ -516,7 +522,7 @@ DnSc2000.Library.prototype = new components.ComponentContainer();
 
 ////////////////////////////////////////////////////////////////////////
 //*                                                                  *//
-//*            Components JS implementations for Deck's              *//
+//*         Components JS implementation: Deck containers            *//
 //*                                                                  *//
 ////////////////////////////////////////////////////////////////////////
 
@@ -796,7 +802,7 @@ DnSc2000.replacements = {
  *
  * Then register a separate component like a button or a
  * component container with multiple components, like a deck.
- * MyController.shiftButton->registerComponentContainer(MyController.Deck)
+ * MyController.shiftButton.registerComponentContainer(MyController.Deck)
  *
  * @param options array
  * Midi components options array, see midi-components-0.0.js

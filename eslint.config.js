@@ -2,8 +2,9 @@ const js = require("@eslint/js");
 
 /* Two JS environments live in this repository:
  * - the mapping script (root-level *.js) runs in Mixxx's QJSEngine (Qt JS):
- *   a classic script — no modules, no Node. The only globals are the ones
- *   Mixxx injects: engine, midi, script, components, console.
+ *   a classic script — no modules, no Node. The globals are the ones
+ *   Mixxx injects: engine, midi, script, print, console;
+ *   components is defined by the local midi-components-0-inout.js copy.
  * - eslint.config.js and tools/*.js are Node CommonJS.
  * midi-components-0-inout.js is a verbatim upstream copy of the PR library —
  * never lint it. */
