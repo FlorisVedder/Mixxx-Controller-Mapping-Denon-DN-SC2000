@@ -18,12 +18,8 @@ const ENCODER_RIGHT_TURN = 0X00;
 
 const LED_ON = 0x4A;
 const LED_OFF = 0x4B;
-const LED_FLASH = 0x4C;
 
 const VALUE_ON = 0X40;
-const VALUE_OFF = 0X00;
-
-const SWITCH_ON = 0x01;
 
 ////////////////////////////////////////////////////////////////////////
 //*                                                                  *//
