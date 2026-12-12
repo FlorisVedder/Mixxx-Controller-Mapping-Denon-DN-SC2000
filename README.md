@@ -86,14 +86,14 @@ travel `0x2000`, top `0x3FFF`.
 ### LED outputs
 
 LEDs are CC messages with **swapped byte roles**: byte 1 carries the LED  
-state (`LED_ON 0x4A`, `LED_OFF 0x4B`, `LED_FLASH 0x4C`), byte 2 carries the  
+state (`LED_ON 0x4A`, `LED_OFF 0x4B`, flash `0x4C`), byte 2 carries the  
 LED number. Colors are hardware-driven — layer blue/red, FX unit orange/  
-green, pad mode amber/green — the software controls only on/off (/flash).  
+green, pad mode amber/green — the software controls only on/off.  
 The hardware filters LED output by the active layer's channel: per-layer  
 redundant output is safe, the inactive layer's lines are inert. The  
-hardware supports flashing (`0x4C`); the mapping deliberately uses it  
-sparingly — the blinking that matters (cue/play while a track is loaded but  
-not playing) is software-driven via Mixxx's indicator COs.
+hardware supports flashing (`0x4C`); the mapping never uses it — the  
+blinking that matters (cue/play while a track is loaded but not playing)  
+is software-driven via Mixxx's indicator COs.
 
 ### Control numbers
 
@@ -106,16 +106,16 @@ Buttons (all share the NOTE pair convention above):
 
 | Control                              | Script key        | Ctrl   |
 |--------------------------------------|-------------------|--------|
-| DRY/WET push, FX unit 1 (#3, orange) | `dryWetClick` [0] | `0x15` |
-| DRY/WET push, FX unit 2 (#3, green)  | `dryWetClick` [1] | `0x55` |
-| PARAM.1 push, FX unit 1 (#4, orange) | `param1Click` [0] | `0x12` |
-| PARAM.1 push, FX unit 2 (#4, green)  | `param1Click` [1] | `0x52` |
-| PARAM.2 push, FX unit 1 (#5, orange) | `param2Click` [0] | `0x13` |
-| PARAM.2 push, FX unit 2 (#5, green)  | `param2Click` [1] | `0x53` |
-| PARAM.3 push, FX unit 1 (#6, orange) | `param3Click` [0] | `0x14` |
-| PARAM.3 push, FX unit 2 (#6, green)  | `param3Click` [1] | `0x54` |
-| FX on/off, FX unit 1 (#13, orange)   | `fx` [0]          | `0x56` |
-| FX on/off, FX unit 2 (#13, green)    | `fx` [1]          | `0x57` |
+| DRY/WET push, FX unit 1 (#3, orange) | `dryWetClick` \[0\] | `0x15` |
+| DRY/WET push, FX unit 2 (#3, green)  | `dryWetClick` \[1\] | `0x55` |
+| PARAM.1 push, FX unit 1 (#4, orange) | `param1Click` \[0\] | `0x12` |
+| PARAM.1 push, FX unit 2 (#4, green)  | `param1Click` \[1\] | `0x52` |
+| PARAM.2 push, FX unit 1 (#5, orange) | `param2Click` \[0\] | `0x13` |
+| PARAM.2 push, FX unit 2 (#5, green)  | `param2Click` \[1\] | `0x53` |
+| PARAM.3 push, FX unit 1 (#6, orange) | `param3Click` \[0\] | `0x14` |
+| PARAM.3 push, FX unit 2 (#6, green)  | `param3Click` \[1\] | `0x54` |
+| FX on/off, FX unit 1 (#13, orange)   | `fx` \[0\]          | `0x56` |
+| FX on/off, FX unit 2 (#13, green)    | `fx` \[1\]          | `0x57` |
 | FILTER knob push (#7)                | `filterClick`     | `0x68` |
 | TRACK SELECT knob push (#1)          | `browseClick`     | `0x28` |
 | CUE pad 1, hotcue mode (#21, amber)  | `hotCue1`         | `0x17` |
@@ -152,14 +152,14 @@ Relative encoders (all share the CC/direction convention above):
 
 | Control                              | Script key       | Ctrl   |
 |--------------------------------------|------------------|--------|
-| DRY/WET turn, FX unit 1 (#3, orange) | `dryWetTurn` [0] | `0x55` |
-| DRY/WET turn, FX unit 2 (#3, green)  | `dryWetTurn` [1] | `0x59` |
-| PARAM.1 turn, FX unit 1 (#4, orange) | `param1Turn` [0] | `0x56` |
-| PARAM.1 turn, FX unit 2 (#4, green)  | `param1Turn` [1] | `0x5A` |
-| PARAM.2 turn, FX unit 1 (#5, orange) | `param2Turn` [0] | `0x57` |
-| PARAM.2 turn, FX unit 2 (#5, green)  | `param2Turn` [1] | `0x5B` |
-| PARAM.3 turn, FX unit 1 (#6, orange) | `param3Turn` [0] | `0x58` |
-| PARAM.3 turn, FX unit 2 (#6, green)  | `param3Turn` [1] | `0x5C` |
+| DRY/WET turn, FX unit 1 (#3, orange) | `dryWetTurn` \[0\] | `0x55` |
+| DRY/WET turn, FX unit 2 (#3, green)  | `dryWetTurn` \[1\] | `0x59` |
+| PARAM.1 turn, FX unit 1 (#4, orange) | `param1Turn` \[0\] | `0x56` |
+| PARAM.1 turn, FX unit 2 (#4, green)  | `param1Turn` \[1\] | `0x5A` |
+| PARAM.2 turn, FX unit 1 (#5, orange) | `param2Turn` \[0\] | `0x57` |
+| PARAM.2 turn, FX unit 2 (#5, green)  | `param2Turn` \[1\] | `0x5B` |
+| PARAM.3 turn, FX unit 1 (#6, orange) | `param3Turn` \[0\] | `0x58` |
+| PARAM.3 turn, FX unit 2 (#6, green)  | `param3Turn` \[1\] | `0x5C` |
 | TRACK SELECT knob turn (#1)          | `browseTurn`     | `0x54` |
 | FILTER knob turn (#7)                | `filterTurn`     | `0x5D` |
 
@@ -167,14 +167,14 @@ LEDs (all share the swapped-roles convention above):
 
 | Control                              | Script key   | LED number |
 |--------------------------------------|--------------|------------|
-| DRY/WET ring, FX unit 1 (#3, orange) | `dryWet` [0] | `0x5C`     |
-| DRY/WET ring, FX unit 2 (#3, green)  | `dryWet` [1] | `0x60`     |
-| PARAM.1 ring, FX unit 1 (#4, orange) | `param1` [0] | `0x5D`     |
-| PARAM.1 ring, FX unit 2 (#4, green)  | `param1` [1] | `0x61`     |
-| PARAM.2 ring, FX unit 1 (#5, orange) | `param2` [0] | `0x5E`     |
-| PARAM.2 ring, FX unit 2 (#5, green)  | `param2` [1] | `0x62`     |
-| PARAM.3 ring, FX unit 1 (#6, orange) | `param3` [0] | `0x5F`     |
-| PARAM.3 ring, FX unit 2 (#6, green)  | `param3` [1] | `0x63`     |
+| DRY/WET ring, FX unit 1 (#3, orange) | `dryWet` \[0\] | `0x5C`     |
+| DRY/WET ring, FX unit 2 (#3, green)  | `dryWet` \[1\] | `0x60`     |
+| PARAM.1 ring, FX unit 1 (#4, orange) | `param1` \[0\] | `0x5D`     |
+| PARAM.1 ring, FX unit 2 (#4, green)  | `param1` \[1\] | `0x61`     |
+| PARAM.2 ring, FX unit 1 (#5, orange) | `param2` \[0\] | `0x5E`     |
+| PARAM.2 ring, FX unit 2 (#5, green)  | `param2` \[1\] | `0x62`     |
+| PARAM.3 ring, FX unit 1 (#6, orange) | `param3` \[0\] | `0x5F`     |
+| PARAM.3 ring, FX unit 2 (#6, green)  | `param3` \[1\] | `0x63`     |
 | CUE pad 1 LED, hotcue (#21, amber)   | `hotCue1`    | `0x11`     |
 | CUE pad 2 LED, hotcue (#21, amber)   | `hotCue2`    | `0x13`     |
 | CUE pad 3 LED, hotcue (#21, amber)   | `hotCue3`    | `0x15`     |
@@ -190,8 +190,8 @@ LEDs (all share the swapped-roles convention above):
 | LOOP IN button LED (VDJ #12)         | `loopIn`     | `0x24`     |
 | LOOP OUT button LED (VDJ #13)        | `loopOut`    | `0x40`     |
 | AUTO LOOP button LED (VDJ #15)       | `autoLoop`   | `0x2B`     |
-| FX on/off, FX unit 1 (#13, orange)   | `fx` [0]     | `0x5A`     |
-| FX on/off, FX unit 2 (#13, green)    | `fx` [1]     | `0x5B`     |
+| FX on/off, FX unit 1 (#13, orange)   | `fx` \[0\]     | `0x5A`     |
+| FX on/off, FX unit 2 (#13, green)    | `fx` \[1\]     | `0x5B`     |
 ## Controls reference
 
 What each control does in Mixxx. The Mixxx control names are in the  
@@ -253,8 +253,8 @@ independent configurations.
 | MIDI channel               | 1 and 2 … 7 and 8 (1 and 2) | the channel pair set on the hardware (rear of the unit) — must match |
 | Deck A: Blue               | deck 1–4 (1)                | Mixxx deck the blue layer controls                                   |
 | Deck B: Red                | deck 1–4 (2)                | Mixxx deck the red layer controls                                    |
-| Deck A: Blue [FX1] / [FX2] | FX unit 1–4 (1 / 2)         | Mixxx FX units the blue layer's two hardware FX units drive          |
-| Deck B: Red [FX1] / [FX2]  | FX unit 1–4 (1 / 2)         | same, for the red layer                                              |
+| Deck A: Blue \[FX1\] / \[FX2\] | FX unit 1–4 (1 / 2)         | Mixxx FX units the blue layer's two hardware FX units drive          |
+| Deck B: Red \[FX1\] / \[FX2\]  | FX unit 1–4 (1 / 2)         | same, for the red layer                                              |
 
 ## Installation
 

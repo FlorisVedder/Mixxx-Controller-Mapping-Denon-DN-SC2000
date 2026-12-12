@@ -294,6 +294,7 @@ function walk(sandbox, functionPrefix) {
     const isContainer = (obj) => obj instanceof lib.ComponentContainer;
     const isComponent = (obj) => obj instanceof lib.Component;
 
+    /** @param {number} byte */
     function formatHex(byte) {
         return "0x" + byte.toString(16).toUpperCase().padStart(2, "0");
     }
@@ -434,6 +435,7 @@ function crossCheck(collected) {
         + (unaccounted.length === 0 ? ", all accounted"
                                     : ", UNACCOUNTED " + unaccounted.join(", ")));
     /* formatHex lives inside walk(); keep an independent copy here. */
+    /** @param {number} byte */
     function formatHex(byte) {
         return "0x" + byte.toString(16).toUpperCase().padStart(2, "0");
     }
