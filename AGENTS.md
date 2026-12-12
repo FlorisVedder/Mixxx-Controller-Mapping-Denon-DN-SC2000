@@ -65,7 +65,7 @@ masters and regenerated on demand, like this file.
 
 - Layout entries are **objects, not arrays** (the VCI-400 improvement):  
 `new Element(channel, controlNumber)` exposing per-signal-class status  
-getters — `noteOn`, `noteOff`, `continuesControl`, `pitchBend` — so  
+getters — `noteOff`, `noteOn`, `controlChange`, `pitchBend` — so  
 status bytes are computed once at the layout level and components never  
 assemble them.
 - Structure: a `midiMapBase` defining the shared `Element` class and helpers,  
@@ -163,8 +163,8 @@ different methods — not for looks; picking the array form instead silently
 changes edge semantics. Literal (VCI-400 pitch fader, 14-bit):
   ```js
   const options = {
-      midiIn: {'msb': [INPUT.pitchMSB.continuesControl, INPUT.pitchMSB.controlNumber],
-               'lsb': [INPUT.pitchLSB.continuesControl, INPUT.pitchLSB.controlNumber]},
+      midiIn: {'msb': [INPUT.pitchMSB.controlChange, INPUT.pitchMSB.controlNumber],
+               'lsb': [INPUT.pitchLSB.controlChange, INPUT.pitchLSB.controlNumber]},
   };
   ```
 
